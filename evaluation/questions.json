@@ -1,0 +1,19 @@
+[
+  {"question": "Jak budowałeś architektury sieci neuronowych?", "query": "neural network architecture generator discriminator convolution layers", "names": ["nn.Module"], "expected": ["MusicSamplesGenerator/src/models/PGAN_model/PGenerator.py", "MusicSamplesGenerator/src/models/PGAN_model/PDiscriminator.py", "MusicSamplesGenerator/src/models/PGAN_model/PGAN.py"]},
+  {"question": "Jak stabilizowałeś uczenie sieci GAN?", "query": "stabilise GAN training Wasserstein loss gradient penalty", "names": ["gradient_penalty"], "expected": ["MusicSamplesGenerator/src/models/WGAN_model/WPGAN_GP.py"]},
+  {"question": "Czy masz doświadczenie z uczeniem ze wzmocnieniem?", "query": "reinforcement learning agent update rule", "names": ["Q-learning", "SARSA"], "expected": ["Q-learning-schedule-problem/src/defence_scheduler/agents.py"]},
+  {"question": "Jak działa komputerowy przeciwnik w szachach?", "query": "chess engine search for the best move", "names": ["minimax", "alphabeta"], "expected": ["Chess-vs-AI-Player/src/chess_ai/engine/search.py"]},
+  {"question": "Skąd program szachowy wie, kto ma lepszą pozycję?", "query": "evaluate chess position piece values", "names": [], "expected": ["Chess-vs-AI-Player/src/chess_ai/engine/evaluation.py"]},
+  {"question": "Jak wyjaśniałeś decyzje modelu, który wykrywa muzykę z AI?", "query": "explain fake song detector decisions by changing the audio", "names": ["LIME", "occlusion"], "expected": ["Audio-Deepfake-Explainability/src/lime_explainer.py", "Audio-Deepfake-Explainability/src/spectrogram_explainability.py", "Audio-Deepfake-Explainability/src/dsp_band_ops.py", "Audio-Deepfake-Explainability/src/lime_visualizations.py", "Audio-Deepfake-Explainability/readme.md"]},
+  {"question": "Jakie cechy dźwięku potrafisz policzyć?", "query": "compute audio features of a voice recording", "names": ["jitter", "shimmer"], "expected": ["Audio-Deepfake-Explainability/src/feature_extraction.py"]},
+  {"question": "Jak dobierałeś hiperparametry?", "query": "hyperparameter search for optimizers", "names": ["optuna"], "expected": ["ZZSN-optimizers/utils.py"]},
+  {"question": "Jak porównywałeś optymalizatory?", "query": "compare optimizers train and evaluate model metrics", "names": ["ADOPT", "AdamW"], "expected": ["ZZSN-optimizers/train_compare.py", "ZZSN-optimizers/utils.py"]},
+  {"question": "Jak zbudowałeś system RAG?", "query": "retrieve document chunks from a vector database for an agent", "names": ["Chroma"], "expected": ["music-rag-assistant/app/retriever.py", "music-rag-assistant/app/ingest.py", "music-rag-assistant/app/agent.py"]},
+  {"question": "Jak sprawdzasz jakość odpowiedzi modelu językowego?", "query": "evaluate language model answers with a judge", "names": ["llm_judge"], "expected": ["music-rag-assistant/evaluation/eval_answers.py"]},
+  {"question": "Czy pisałeś API w Pythonie?", "query": "web API endpoints with streaming response", "names": ["FastAPI"], "expected": ["music-rag-assistant/app/main.py"]},
+  {"question": "Jak zamieniasz dźwięk na spektrogram?", "query": "convert waveform to log mel spectrogram", "names": [], "expected": ["MusicSamplesGenerator/src/features/logmel.py", "MusicSamplesGenerator/src/features/Pipeline.py", "Audio-Deepfake-Explainability/src/spectrogram_explainability.py"]},
+  {"question": "Czy robiłeś grafikę 3D?", "query": "3D board rendering shaders camera", "names": ["WebGL"], "expected": ["portfolio/src/projects/chess/board3d/Board3D.ts", "Chess-vs-AI-Player/src/chess_ai/ui/board3d/view.py", "Chess-vs-AI-Player/src/chess_ai/ui/board3d/shaders.py"]},
+  {"question": "Czy piszesz testy?", "query": "unit tests", "names": ["pytest"], "expected": ["*/tests/*"]},
+  {"question": "Czy używałeś Kubernetesa?", "query": "Kubernetes deployment", "names": ["kubectl"], "expected": []},
+  {"question": "Ile chcesz zarabiać?", "query": "salary expectations", "names": [], "expected": []}
+]

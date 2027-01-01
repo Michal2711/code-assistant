@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zapytaj mój kod</title>
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: dark; --ground: #09080c; --panel: #100e15; --hover: #1a1721; --line: #2c2733; --border: #5b5262; --text: #f7f3ec; --soft: #d3ccd6; --muted: #b6aebc; --gold: #f7d13d; --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace; }
+*, *::before { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--ground); color: var(--text); font: 400 18px/1.55 'Archivo Variable', Archivo, system-ui, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: clamp(36px, 7vw, 88px) clamp(20px, 3.4vw, 52px); }
+h1 { margin: 0; font-size: clamp(36px, 5.4vw, 72px); line-height: 1; letter-spacing: -.035em; text-wrap: balance; }
+main > p { max-width: 36em; margin: 20px 0 32px; color: var(--soft); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+form { display: flex; gap: 12px; }
+input { flex: 1; height: 58px; padding: 0 20px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); }
+input::placeholder { color: var(--muted); }
+form button { padding: 0 28px; border: 0; border-radius: 8px; background: var(--gold); color: var(--ground); font-weight: 600; }
+form button:disabled { opacity: .5; cursor: default; }
+#examples { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+#examples button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 8px; background: none; font-size: 16px; color: var(--soft); text-align: left; }
+#examples button:hover { background: var(--hover); color: var(--text); }
+#result { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 56px; margin-top: 52px; padding-top: 36px; border-top: 1px solid var(--line); }
+#result[hidden] { display: none; }
+#result h2 { margin: 0 0 18px; font-size: 24px; line-height: 1.3; letter-spacing: -.015em; }
+#status { margin: 0; color: var(--muted); font-size: 16px; overflow-wrap: anywhere; }
+#answer p { margin: 0 0 14px; }
+#answer ul { margin: 0 0 14px; padding-left: 22px; }
+#answer code { font: .88em var(--mono); color: var(--gold); overflow-wrap: anywhere; }
+#answer a { display: inline-block; margin-left: 3px; padding: 0 6px; border-radius: 4px; background: var(--hover); font: 14px/1.6 var(--mono); color: var(--gold); text-decoration: none; }
+#answer a:hover { background: var(--gold); color: var(--ground); }
+#sources { display: grid; align-content: start; gap: 14px; }
+#sources article { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; scroll-margin-top: 20px; }
+#sources article:target { border-color: var(--gold); }
+#sources a { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; padding: 14px 18px; text-decoration: none; color: inherit; }
+#sources a:hover { background: var(--hover); }
+#sources b { grid-row: span 2; font: 18px/1.5 var(--mono); color: var(--gold); }
+#sources strong { font-weight: 600; }
+#sources small { font: 14px/1.5 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+#sources pre { max-height: 190px; margin: 0; padding: 12px 18px; border-top: 1px solid var(--line); overflow: auto; font: 13px/1.6 var(--mono); color: var(--soft); }
+@media (max-width: 860px) { #result { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { form { flex-direction: column; } input { flex: none; } form button { height: 54px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Zapytaj mój kod</h1>
+  <p>Asystent szuka odpowiedzi w moich repozytoriach na GitHubie i pokazuje, w którym pliku ją znalazł. Może się mylić, więc zajrzyj do źródeł.</p>
+  <form>
+    <input name="question" aria-label="Pytanie" placeholder="Jak budowałeś architektury sieci neuronowych?" maxlength="500" autocomplete="off" required>
+    <button>Zapytaj</button>
+  </form>
+  <div id="examples"></div>
+  <section id="result" hidden>
+    <div>
+      <h2></h2>
+      <div id="answer"></div>
+      <p id="status" role="status"></p>
+    </div>
+    <div id="sources"></div>
+  </section>
+</main>
+<script type="module">
+const EXAMPLES = ['Jak budowałeś architektury sieci neuronowych?', 'Jak działa przeciwnik w szachach?', 'Jak stabilizowałeś uczenie sieci GAN?', 'Jak zbudowałeś system RAG?'];
+const ERROR = 'Nie udało się przygotować odpowiedzi. Spróbuj za chwilę.';
+const $ = (selector) => document.querySelector(selector);
+const [form, input, button, status] = [$('form'), $('input'), $('form button'), $('#status')];
+
+const make = (tag, text = '', attributes = {}) => {
+  const element = Object.assign(document.createElement(tag), attributes);
+  element.append(text);
+  return element;
+};
+
+/** Adds text with `code`, **bold** and [1] marks. Nothing from the model becomes HTML. */
+function addInline(parent, text, known) {
+  for (const part of text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[\d+\])/)) {
+    const number = /^\[(\d+)\]$/.exec(part)?.[1];
+    if (number) {
+      if (!known || known.has(Number(number))) parent.append(make('a', number, { href: `#source-${number}`, title: `Źródło ${number}` }));
+    } else if (/^`.+`$/.test(part)) parent.append(make('code', part.slice(1, -1)));
+    else if (/^\*\*.+\*\*$/.test(part)) parent.append(make('strong', part.slice(2, -2)));
+    else parent.append(part);
+  }
+}
+
+/** `known` holds numbers of real sources, and is missing while the answer is being written. */
+function showAnswer(text, known) {
+  const blocks = [];
+  for (const line of text.split('\n').map((value) => value.trim()).filter(Boolean)) {
+    const item = /^[-*] (.*)/.exec(line)?.[1];
+    if (item === undefined) blocks.push(make('p'));
+    else if (blocks.at(-1)?.tagName !== 'UL') blocks.push(make('ul'));
+    if (item !== undefined) blocks.at(-1).append(make('li'));
+    addInline(item === undefined ? blocks.at(-1) : blocks.at(-1).lastChild, item ?? line, known);
+  }
+  $('#answer').replaceChildren(...blocks);
+}
+
+function showSources(sources) {
+  $('#sources').replaceChildren(...sources.map(({ number, repo, path, name, text, start, end, link }) => {
+    const card = make('article', '', { id: `source-${number}` });
+    const head = make('a', make('b', String(number)), { href: link, target: '_blank', rel: 'noopener' });
+    head.append(make('strong', name ? `${repo}: ${name}` : repo), make('small', start ? `${path}, wiersze ${start}–${end}` : path));
+    card.append(head, make('pre', text, { tabIndex: 0 }));
+    return card;
+  }));
+}
+
+async function* eventsOf(response) {
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let waiting = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return;
+    const parts = (waiting + value).split('\n\n');
+    waiting = parts.pop();
+    for (const part of parts) yield JSON.parse(part.slice('data: '.length));
+  }
+}
+
+async function ask(question) {
+  button.disabled = true;
+  $('#result').hidden = false;
+  $('#result h2').textContent = question;
+  $('#answer').replaceChildren();
+  $('#sources').replaceChildren();
+  status.textContent = 'Zastanawiam się, czego szukać…';
+  let text = '', isFinished = false;
+  try {
+    const response = await fetch('ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: question }) });
+    if (!response.ok) {
+      const { detail } = await response.json();
+      status.textContent = typeof detail === 'string' ? detail : ERROR;
+      return;
+    }
+    for await (const event of eventsOf(response)) {
+      if (event.type === 'search') status.textContent = `Szukam: ${event.query}`;
+      if (event.type === 'open') status.textContent = `Czytam: ${event.path}`;
+      if (event.type === 'clear') text = '';
+      if (event.type === 'text') { text += event.text; status.textContent = ''; }
+      if (event.type === 'text' || event.type === 'clear') showAnswer(text);
+      if (event.type === 'error') throw new Error('answer');
+      if (event.type === 'sources') {
+        isFinished = true;
+        showAnswer(text, new Set(event.sources.map(({ number }) => number)));
+        showSources(event.sources);
+        status.textContent = event.sources.length ? '' : 'Ta odpowiedź nie ma źródeł w kodzie.';
+      }
+    }
+    if (!isFinished) throw new Error('connection');
+  } catch {
+    status.textContent = ERROR;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+form.addEventListener('submit', (event) => { event.preventDefault(); if (!button.disabled) ask(input.value.trim()); });
+$('#examples').append(...EXAMPLES.map((text) => make('button', text, { type: 'button', onclick: () => { if (!button.disabled) { input.value = text; ask(text); } } })));
+</script>
+</body>
+</html>

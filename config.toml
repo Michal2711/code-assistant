@@ -1,0 +1,36 @@
+# Only these repositories are searched. All of them must be public, because answers quote them.
+[repositories]
+owner = "Michal2711"
+# Generated files and data that would only make noise.
+skip = ["*.json", "*/fixtures/*", "package-lock.json"]
+
+# What is in each of them. The model reads this to know where to look.
+[repositories.projects]
+MusicSamplesGenerator = "Engineering thesis. GAN neural networks written in PyTorch (progressive PGAN, WGAN, WGAN-GP, ACGAN): generator and discriminator architectures, training, mel spectrograms, generating short instrument samples."
+Audio-Deepfake-Explainability = "Master's thesis. Explains decisions of ready-made AI-music detectors with AudioLIME, frequency band perturbation and spectrogram occlusion; audio features."
+music-rag-assistant = "RAG over research papers: LangGraph agent, ChromaDB, embeddings, FastAPI, Docker, evaluation of answers with an LLM judge."
+Chess-vs-AI-Player = "Chess in Python with an engine written from scratch: minimax, alpha-beta, quiescence; 2D and 3D OpenGL board, tests."
+Q-learning-schedule-problem = "Reinforcement learning from scratch: Q-learning and SARSA build a schedule of thesis defences, compared with random and optimal ones."
+ZZSN-optimizers = "Compares optimizers (SGD, Adam, AdamW, RMSprop, ADOPT) on neural networks for IMDB and CIFAR-100; hyperparameter tuning with Optuna."
+portfolio = "This website: TypeScript, Astro, Preact; algorithms ported to the browser, canvas and WebGL visualisations, neural network in ONNX, Docker deployment."
+
+[search]
+# "local" is free and runs on this computer. "openai" uses text-embedding-3-small.
+embeddings = "local"
+results = 8
+# Hours between downloads of new code.
+refresh = 24
+
+[model]
+name = "gpt-6-luna"
+reasoning = "low"
+max_output_tokens = 3000
+# Dollars per million tokens, from https://developers.openai.com/api/docs/pricing
+input_price = 0.10
+cached_price = 0.01
+output_price = 0.50
+
+[limits]
+questions_per_day = 20
+dollars_per_month = 5.0
+question_length = 500
