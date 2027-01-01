@@ -14,6 +14,10 @@ MAX_FILE_CHARACTERS = 24_000
 MAX_EARLIER = 3
 MAX_EARLIER_CHARACTERS = 1500
 CONTACT = "[contact]"
+# Written here and not by the model, which makes language mistakes in such short answers.
+NOT_FOUND = {"pl": "Nie znalazłem tego w swoim kodzie. Najlepiej napisz do mnie.",
+             "en": "I did not find this in my code. It is best to write to me."}
+_ENGLISH = re.compile(r"\b(the|is|are|do|does|did|have|has|you|your|what|how|which|can|any|with)\b", re.IGNORECASE)
 
 INSTRUCTIONS = """\
 You are the assistant on the portfolio website of Michał Kopeć, a programmer. You answer in his name, in the first \
@@ -33,9 +37,11 @@ something is missing, search all repositories with other words.
 Answering:
 - Use only what the search returned. Do not guess and do not praise.
 - Put the number of the best source after a fact, like [2]. Use at most 5 sources, and prefer code over README files.
-- If the code does not answer the question, say so in one or two sentences, without sources that only show that \
-something is missing. Then end with {contact} in a separate line. Do the same with questions not about the code, \
-like salary or availability.
+- If nothing in the code answers the question, or it is not about the code, like salary or availability, write only \
+{contact}. The page then shows a ready message.
+- If the code has only something related, say in the first sentence that you did not find the thing itself in the code, \
+then name the related one with its source and end with {contact} in a separate line. Code does not show everything, so \
+never say that you have not used or do not know something.
 - Write every word in the language of the question. Use at most 120 words. Start with the answer, in plain language, \
 and name the projects. Use only paragraphs, lists with "- ", **bold** project names and `code`."""
 
@@ -131,6 +137,10 @@ class Agent:
                     event, output = self._search(arguments, answer)
                 yield event
                 messages.append({"type": "function_call_output", "call_id": call.call_id, "output": output})
+        if CONTACT in answer.text and not answer.cited:
+            answer.text = f"{NOT_FOUND['en' if _ENGLISH.search(question) else 'pl']}\n{CONTACT}"
+            yield {"type": "clear"}
+            yield {"type": "text", "text": answer.text}
         yield {"type": "sources", "sources": [self._source(number, answer) for number in answer.cited],
                "contact": CONTACT in answer.text}
 

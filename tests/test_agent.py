@@ -1,6 +1,6 @@
 import pytest
 
-from assistant.agent import MAX_TURNS, Agent, Answer
+from assistant.agent import CONTACT, MAX_TURNS, NOT_FOUND, Agent, Answer
 from tests import fake
 
 
@@ -32,9 +32,16 @@ def test_found_file_can_be_opened() -> None:
 
 
 def test_missing_answer_offers_contact() -> None:
-    events, _, client = run(fake.search("kubernetes"), fake.say("Nie znalazłem.\n[contact]"))
+    events, answer, client = run(fake.search("kubernetes"), fake.say("Nu pot.\n[contact]"))
+    assert answer.text == f"{NOT_FOUND['pl']}\n{CONTACT}"
     assert events[-1] == {"type": "sources", "sources": [], "contact": True}
     assert "- games: Chess" in client.requests[0]["instructions"]
+
+
+def test_related_code_stays_in_the_answer() -> None:
+    events, answer, _ = run(fake.search("penalty"), fake.say("Nie znalazłem, ale jest Docker [1].\n[contact]"))
+    assert answer.text.startswith("Nie znalazłem, ale")
+    assert events[-1]["contact"] and len(events[-1]["sources"]) == 1
 
 
 def test_earlier_conversation_is_short_and_without_sources() -> None:
